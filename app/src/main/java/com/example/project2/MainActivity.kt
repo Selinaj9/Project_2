@@ -79,7 +79,11 @@ fun CalenderScreen(navController: NavController,viewModel: CalendarView = viewMo
                 displayedMonth = month,
                 selectedDate = date,
                 datesWithIcons = reminders,
-                onDateSelected = { date = it; viewModel.setReminder(it)},
+                onDateSelected = {
+                    date = it
+                    viewModel.setReminder(it)
+                    //navController
+                },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -160,11 +164,11 @@ fun CalendarGrid(
                     if (dayNumber in 1..daysInMonth) {
                         val date = SimpleDate(year, month, dayNumber)
                         val isSelected = date == selectedDate
-                        val hasIcon = datesWithIcons.contains(date)
+                        val hasReminder = datesWithIcons.contains(date)
                         DayCell(
-                            dayNumber = dayNumber,
+                            date = dayNumber,
                             isSelected = isSelected,
-                            hasIcon = hasIcon,
+                            hasReminder = hasReminder,
                             onClick = { onDateSelected(date) },
                             modifier = Modifier
                                 .weight(1f)
@@ -180,13 +184,7 @@ fun CalendarGrid(
 }
 
 @Composable
-fun DayCell(
-    dayNumber: Int,
-    isSelected: Boolean,
-    hasIcon: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun DayCell(date: Int, isSelected: Boolean, hasReminder: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clickable { onClick() }
@@ -204,14 +202,14 @@ fun DayCell(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = dayNumber.toString(),
+                text = date.toString(),
                 fontSize = 14.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
-        if (hasIcon) {
+        if (hasReminder) {
             Icon(
                 painter = painterResource(R.drawable.baseline_star_24),
                 contentDescription = "Event Marker",
