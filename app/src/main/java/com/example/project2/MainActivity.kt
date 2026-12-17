@@ -55,7 +55,23 @@ fun CalenderScreen(navController: NavController,viewModel: CalendarView = viewMo
     var date by remember { mutableStateOf(SimpleDate.fromCalendar(calendar)) }
     val reminders by viewModel.reminder.collectAsState()
     Scaffold(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = {
+                    val today = Calendar.getInstance()
+                    date = SimpleDate.fromCalendar(today)
+                    month = (today.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
+                },
+                icon = {
+                    Icon(
+                        painter = painterResource(R.drawable.baseline_today_24),
+                        contentDescription = "Today"
+                    )
+                },
+                text = { Text("Today") }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -65,12 +81,8 @@ fun CalenderScreen(navController: NavController,viewModel: CalendarView = viewMo
         ) {
             CalendarHeader(
                 displayedMonth = month,
-                onPreviousMonth = {
-                    month = (month.clone() as Calendar).apply { add(Calendar.MONTH, -1) }
-                },
-                onNextMonth = {
-                    month = (month.clone() as Calendar).apply { add(Calendar.MONTH, 1) }
-                }
+                onPreviousMonth = { month = (month.clone() as Calendar).apply { add(Calendar.MONTH, -1) } },
+                onNextMonth = { month = (month.clone() as Calendar).apply { add(Calendar.MONTH, 1) } }
             )
             Spacer(modifier = Modifier.height(16.dp))
             DaysOfWeekHeader()
@@ -78,11 +90,11 @@ fun CalenderScreen(navController: NavController,viewModel: CalendarView = viewMo
             CalendarGrid(
                 displayedMonth = month,
                 selectedDate = date,
-                datesWithIcons = reminders,
+                reminders = reminders,
                 onDateSelected = {
                     date = it
                     viewModel.setReminder(it)
-                    //navController
+                    //navController goes here
                 },
                 modifier = Modifier.weight(1f)
             )
@@ -130,20 +142,14 @@ fun DaysOfWeekHeader() {
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color.Black
             )
         }
     }
 }
 
 @Composable
-fun CalendarGrid(
-    displayedMonth: Calendar,
-    selectedDate: SimpleDate,
-    datesWithIcons: Set<SimpleDate>,
-    onDateSelected: (SimpleDate) -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun CalendarGrid(displayedMonth: Calendar, selectedDate: SimpleDate, reminders: Set<SimpleDate>, onDateSelected: (SimpleDate) -> Unit, modifier: Modifier = Modifier) {
     val year = displayedMonth.get(Calendar.YEAR)
     val month = displayedMonth.get(Calendar.MONTH)
     val firstDayOffset = displayedMonth.get(Calendar.DAY_OF_WEEK) - 1
@@ -164,7 +170,7 @@ fun CalendarGrid(
                     if (dayNumber in 1..daysInMonth) {
                         val date = SimpleDate(year, month, dayNumber)
                         val isSelected = date == selectedDate
-                        val hasReminder = datesWithIcons.contains(date)
+                        val hasReminder = reminders.contains(date)
                         DayCell(
                             date = dayNumber,
                             isSelected = isSelected,
@@ -196,16 +202,14 @@ fun DayCell(date: Int, isSelected: Boolean, hasReminder: Boolean, onClick: () ->
             modifier = Modifier
                 .size(32.dp)
                 .clip(CircleShape)
-                .background(
-                    if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
-                ),
+                .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = date.toString(),
                 fontSize = 14.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                color = if (isSelected) Color.White else Color.Black
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
@@ -213,8 +217,7 @@ fun DayCell(date: Int, isSelected: Boolean, hasReminder: Boolean, onClick: () ->
             Icon(
                 painter = painterResource(R.drawable.baseline_star_24),
                 contentDescription = "Event Marker",
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(25.dp)
             )
         }
     }
