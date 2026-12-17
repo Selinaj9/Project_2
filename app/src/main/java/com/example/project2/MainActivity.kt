@@ -57,19 +57,29 @@ fun CalenderScreen(navController: NavController,viewModel: CalendarView = viewMo
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = {
+            val showClosest = (date == SimpleDate.fromCalendar(Calendar.getInstance())) && reminders.isNotEmpty()
             ExtendedFloatingActionButton(
                 onClick = {
-                    val today = Calendar.getInstance()
-                    date = SimpleDate.fromCalendar(today)
-                    month = (today.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
+                    if (showClosest) {
+                        val closestReminder = reminders
+                            .minByOrNull { kotlin.math.abs(it.approxDays - date.approxDays) }
+                        if (closestReminder != null) {
+                            date = closestReminder
+                            month = Calendar.getInstance().apply { set(closestReminder.year, closestReminder.month, 1) }
+                        }
+                    } else {
+                        val today = Calendar.getInstance()
+                        date = SimpleDate.fromCalendar(today)
+                        month = (today.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
+                    }
                 },
                 icon = {
                     Icon(
-                        painter = painterResource(R.drawable.baseline_today_24),
-                        contentDescription = "Today"
+                        painter = painterResource(if (showClosest) R.drawable.baseline_star_24 else R.drawable.baseline_today_24),
+                        contentDescription = if (showClosest) "Closest Star" else "Today"
                     )
                 },
-                text = { Text("Today") }
+                text = { Text(if (showClosest) "Closest Star" else "Today") }
             )
         }
     ) { innerPadding ->

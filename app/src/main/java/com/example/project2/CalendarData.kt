@@ -13,6 +13,8 @@ import java.io.OutputStream
 
 @Serializable
 data class SimpleDate(val year: Int, val month: Int, val day: Int) {
+    val approxDays: Int get() = (year * 366) + (month * 31) + day
+
     companion object {
         fun fromCalendar(cal: Calendar) = SimpleDate(
             cal.get(Calendar.YEAR),
