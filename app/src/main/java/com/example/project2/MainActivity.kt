@@ -57,7 +57,9 @@ fun CalenderScreen(navController: NavController,viewModel: CalendarView = viewMo
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = {
-            val showClosest = (date == SimpleDate.fromCalendar(Calendar.getInstance())) && reminders.isNotEmpty()
+            val todayDate = SimpleDate.fromCalendar(Calendar.getInstance())
+            val upcomingReminders = reminders.filter { it.approxDays >= todayDate.approxDays }
+            val showClosest = (date == todayDate) && upcomingReminders.isNotEmpty()
             ExtendedFloatingActionButton(
                 onClick = {
                     if (showClosest) {
