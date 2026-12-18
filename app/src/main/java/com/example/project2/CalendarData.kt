@@ -7,6 +7,7 @@ import androidx.datastore.core.Serializer
 import androidx.datastore.dataStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.InputStream
 import java.io.OutputStream
@@ -33,10 +34,14 @@ object CalendarSerializer : Serializer<CalendarData> {
     override val defaultValue: CalendarData = CalendarData()
 
     override suspend fun readFrom(input: InputStream): CalendarData {
+        val jsonString = input.readBytes().decodeToString()
+        if (jsonString.isBlank()) {
+            return defaultValue
+        }
         return try {
             Json.decodeFromString(
                 deserializer = CalendarData.serializer(),
-                string = input.readBytes().decodeToString()
+                string = jsonString
             )
         } catch (exception: SerializationException) {
             throw CorruptionException("Cannot read JSON data.", exception)
@@ -44,7 +49,9 @@ object CalendarSerializer : Serializer<CalendarData> {
     }
 
     override suspend fun writeTo(t: CalendarData, output: OutputStream) {
-        output.write(Json.encodeToString(t).encodeToByteArray())
+        output.write(
+            Json.encodeToString(CalendarData.serializer(), t).encodeToByteArray()
+        )
     }
 }
 

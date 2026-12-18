@@ -16,11 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
@@ -49,7 +52,8 @@ fun MainLayout() {
 }
 
 @Composable
-fun CalenderScreen(navController: NavController,viewModel: CalendarView = viewModel()) {
+fun CalenderScreen(navController: NavController) {
+    val viewModel: CalendarView = viewModel(factory = CalendarView.factory)
     val calendar = remember { Calendar.getInstance() }
     var month by remember { mutableStateOf((calendar.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) })}
     var date by remember { mutableStateOf(SimpleDate.fromCalendar(calendar)) }
@@ -63,7 +67,7 @@ fun CalenderScreen(navController: NavController,viewModel: CalendarView = viewMo
             ExtendedFloatingActionButton(
                 onClick = {
                     if (showClosest) {
-                        val closestReminder = reminders
+                        val closestReminder = upcomingReminders
                             .minByOrNull { kotlin.math.abs(it.approxDays - date.approxDays) }
                         if (closestReminder != null) {
                             date = closestReminder
